@@ -2,10 +2,11 @@
 
 A small web page that shows the 2D discrete Fourier transform of a drawing.
 
-Draw on a 20 x 20 black-and-white grid. The page calculates the DFT each time
-a cell changes. The examples include sharp shapes, blurred shapes and
-repeating patterns such as a grid of dots. A **Blur** button smooths the
-current drawing. The page shows the magnitude and the phase of the result as
+Draw on a grid. The grid is 20 x 20 at the start. You can pick a size from
+8 x 8 to 64 x 64. Each cell has a value from -1 to +1. The page calculates the
+DFT each time a cell changes. The examples include sharp shapes, blurred
+shapes, repeating patterns such as a grid of dots, and drawings with negative
+values. A **Blur** button smooths the current drawing. The page shows the magnitude and the phase of the result as
 two separate pictures. Move the mouse over a frequency cell to see the wave
 for that cell.
 

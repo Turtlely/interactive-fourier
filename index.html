@@ -11,23 +11,25 @@
 <h1>2D Fourier Transform Demo</h1>
 
 <p>
-Draw on the 20 x 20 grid on the left. Each time you change a cell, the page
+Draw on the grid on the left. Each time you change a cell, the page
 calculates the 2D discrete Fourier transform (DFT) of your drawing. The two
 pictures on the right show the magnitude and the phase of the result.
 </p>
 
 <p>
-Click a black cell to make it white. Click a white cell to make it black.
-To change many cells, hold the mouse button down and move the mouse. Some
-examples and the <b>Blur</b> button make gray cells. A gray cell has a value
-between 0 and 1.
+Each cell has a value from &minus;1 to +1. Pick a brush value below the
+pictures. Click a cell to give it the brush value. Click a cell that already
+has the brush value to set it back to 0. To change many cells, hold the mouse
+button down and move the mouse. You can also change the grid size below the
+pictures.
 </p>
 
 <div class="panel">
   <b>Your drawing</b> f(x, y)<br>
   <canvas id="pad"></canvas>
   <div class="note">
-    White = 1. Black = 0. Gray = between 0 and 1.<br>
+    White = +1. Black = 0. Blue = &minus;1.<br>
+    Gray and dark blue are values in between.<br>
     x increases to the right. y increases down.<br>
     Cell (0, 0) is at the top-left.
   </div>
@@ -54,6 +56,18 @@ between 0 and 1.
 </div>
 
 <table class="controls">
+<tr>
+  <td><b>Brush:</b></td>
+  <td>
+    <label><input type="radio" name="brush" value="1" checked> +1</label>
+    &nbsp;
+    <label><input type="radio" name="brush" value="0.5"> +0.5</label>
+    &nbsp;
+    <label><input type="radio" name="brush" value="-0.5"> &minus;0.5</label>
+    &nbsp;
+    <label><input type="radio" name="brush" value="-1"> &minus;1</label>
+  </td>
+</tr>
 <tr>
   <td><b>Shapes:</b></td>
   <td>
@@ -88,6 +102,15 @@ between 0 and 1.
   </td>
 </tr>
 <tr>
+  <td><b>Negative:</b></td>
+  <td>
+    <button data-preset="pair">Dot pair (+1 and &minus;1)</button>
+    <button data-preset="wave">Wave (+1 to &minus;1)</button>
+    <button data-preset="edge">Edge filter</button>
+    <button data-preset="pmchecker">Checkerboard (+1 and &minus;1)</button>
+  </td>
+</tr>
+<tr>
   <td><b>Change:</b></td>
   <td>
     <button data-change="left">Left</button>
@@ -96,13 +119,32 @@ between 0 and 1.
     <button data-change="down">Down</button>
     <button data-change="rotate">Rotate 90&deg;</button>
     <button data-change="invert">Invert</button>
+    <button data-change="negate">Negate</button>
     <button data-change="blur">Blur</button>
-    <button data-change="bw">Black/white</button>
+    <button data-change="round">Round</button>
   </td>
 </tr>
 <tr>
   <td><b>Options:</b></td>
   <td>
+    <label>Grid size:
+      <select id="optSize">
+        <option value="8">8 x 8</option>
+        <option value="10">10 x 10</option>
+        <option value="12">12 x 12</option>
+        <option value="15">15 x 15</option>
+        <option value="16">16 x 16</option>
+        <option value="20" selected>20 x 20</option>
+        <option value="24">24 x 24</option>
+        <option value="25">25 x 25</option>
+        <option value="30">30 x 30</option>
+        <option value="32">32 x 32</option>
+        <option value="40">40 x 40</option>
+        <option value="50">50 x 50</option>
+        <option value="64">64 x 64</option>
+      </select>
+    </label>
+    &nbsp;
     <label><input type="checkbox" id="optLog" checked> Log scale for magnitude</label>
     &nbsp;
     <label><input type="checkbox" id="optCenter" checked> Put u = 0, v = 0 in the middle</label>
@@ -121,7 +163,10 @@ the wave that goes with that cell.
 <div class="panel">
   <b>Wave for the selected cell</b><br>
   <canvas id="wave"></canvas>
-  <div class="note">cos(2&pi;(ux + vy)/20 + phase)</div>
+  <div class="note">
+    cos(2&pi;(ux + vy)/<span class="sizeN">20</span> + phase)<br>
+    The colors are the same as in your drawing.
+  </div>
 </div>
 
 <div class="panel info">
@@ -147,11 +192,16 @@ the wave that goes with that cell.
   <li>The phase tells you where the light and dark stripes of that wave are.
       The phase is an angle from &minus;&pi; to &pi;. The color bar under the
       phase picture shows the color for each angle.</li>
-  <li>Add all 400 waves together, each with its magnitude and its phase.
-      Then divide by 400. The result is your drawing.</li>
+  <li>Add all <span class="sizeN2">400</span> waves together, each with its
+      magnitude and its phase. Then divide by <span class="sizeN2">400</span>.
+      The result is your drawing.</li>
 </ul>
 
 <h2>Things to try</h2>
+
+<p>
+The numbers in this section are for the 20 x 20 grid.
+</p>
 
 <h3>Position and phase</h3>
 
@@ -208,7 +258,7 @@ the wave that goes with that cell.
   <li>Draw any shape. Click <b>Blur</b> a few times. Each click makes the
       cells far from the middle of the magnitude darker. The cells near the
       middle change only a little. The phase does not change. Click
-      <b>Black/white</b> to make the edges sharp again.</li>
+      <b>Round</b> to make the edges sharp again.</li>
 </ol>
 
 <h3>Repeating patterns</h3>
@@ -230,6 +280,47 @@ the wave that goes with that cell.
       places. The blur makes the dots far from the middle fade out.</li>
 </ol>
 
+<h3>Negative values</h3>
+
+<ol>
+  <li>Click <b>Dot pair (+1 and &minus;1)</b>. The sum of all cells is 0, so
+      the middle cell of the magnitude is black. The whole column through the
+      middle is black too. The two dots cancel for each wave that does not
+      change from left to right.</li>
+  <li>Click <b>Smooth vertical stripes</b>. Then click
+      <b>Wave (+1 to &minus;1)</b>. The wave has the same shape, but its
+      average is 0. The middle cell of the magnitude becomes black. Only the
+      cells at u = &plusmn;2 stay.</li>
+  <li>Click <b>Edge filter</b>. The middle cell is +1. The four cells next to
+      it are &minus;0.25. The magnitude is dark in the middle and bright far
+      from the middle. Compare it with <b>Blurred dot</b>, which is bright in
+      the middle. A blur keeps low frequencies. An edge filter keeps high
+      frequencies.</li>
+  <li>Click <b>Checkerboard (+1 and &minus;1)</b>. The magnitude has only one
+      bright cell, in the corner. The plain <b>Checkerboard</b> also has a
+      bright middle cell, because its average is not 0.</li>
+  <li>Draw a shape. Then click <b>Negate</b>. Each value changes sign. The
+      magnitude does not change at all. The phase changes by &pi; at each
+      cell.</li>
+</ol>
+
+<h3>Grid size</h3>
+
+<ol>
+  <li>Click <b>Square</b>. Then pick a larger grid size. The square stays the
+      same part of the grid, so the magnitude pattern keeps its shape. The
+      magnitude picture has more frequencies, so the pattern has more
+      detail.</li>
+  <li>Set the grid size to 16 x 16. Click <b>Dots every 4 cells</b>. 4 goes
+      into 16 evenly, so the magnitude is a clean grid of dots. Then click
+      <b>Dots every 5 cells</b>. 5 does not go into 16 evenly. The dots do not
+      repeat evenly across the edge, so the magnitude is no longer a clean
+      grid.</li>
+  <li>Pick an odd size, for example 15 x 15. Now the grid has a true middle
+      cell, and the frequencies go from &minus;7 to 7. An even size has one
+      extra frequency at &minus;N/2, with no partner at +N/2.</li>
+</ol>
+
 <h3>For any drawing</h3>
 
 <ol>
@@ -245,14 +336,14 @@ the wave that goes with that cell.
 <h2>The math</h2>
 
 <p>
-The drawing is a function f(x, y). Its value is 1 for a white cell and 0 for
-a black cell. A gray cell has a value between 0 and 1. x and y go from 0 to
-19. The page calculates:
+The drawing is a function f(x, y). Its value goes from &minus;1 to +1. The
+grid has N x N cells. Now N = <span class="sizeN">20</span>. x and y go from
+0 to N &minus; 1. The page calculates:
 </p>
 
 <p class="formula">
-F(u, v) = &Sigma;<sub>x=0..19</sub> &Sigma;<sub>y=0..19</sub>
-f(x, y) &middot; e<sup>&minus;i2&pi;(ux + vy)/20</sup>
+F(u, v) = &Sigma;<sub>x=0..N&minus;1</sub> &Sigma;<sub>y=0..N&minus;1</sub>
+f(x, y) &middot; e<sup>&minus;i2&pi;(ux + vy)/N</sup>
 </p>
 
 <p>
@@ -269,13 +360,14 @@ To get the drawing back, use the inverse transform:
 </p>
 
 <p class="formula">
-f(x, y) = (1/400) &Sigma;<sub>u</sub> &Sigma;<sub>v</sub>
-|F(u, v)| &middot; cos(2&pi;(ux + vy)/20 + &ang;F(u, v))
+f(x, y) = (1/N<sup>2</sup>) &Sigma;<sub>u</sub> &Sigma;<sub>v</sub>
+|F(u, v)| &middot; cos(2&pi;(ux + vy)/N + &ang;F(u, v))
 </p>
 
 <p>
-The grid has 20 cells in each direction, so the frequencies go from &minus;10
-to 9. The transform treats the grid as if it repeats forever. For this reason
+For the grid now on the page, the frequencies go from
+<span class="freqLow">&minus;10</span> to <span class="freqHigh">9</span>.
+The transform treats the grid as if it repeats forever. For this reason
 the <b>Left</b>, <b>Right</b>, <b>Up</b> and <b>Down</b> buttons wrap cells
 around. A cell that goes off one edge comes back on the other edge. The
 <b>Blur</b> button also wraps around the edges.
