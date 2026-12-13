@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D Fourier Transform Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>2D Fourier Transform Demo</h1>
+
+<p>
+Draw on the 20 x 20 grid on the left. Each time you change a cell, the page
+calculates the 2D discrete Fourier transform (DFT) of your drawing. The two
+pictures on the right show the magnitude and the phase of the result.
+</p>
+
+<p>
+Click a black cell to make it white. Click a white cell to make it black.
+To change many cells, hold the mouse button down and move the mouse. Some
+examples and the <b>Blur</b> button make gray cells. A gray cell has a value
+between 0 and 1.
+</p>
+
+<div class="panel">
+  <b>Your drawing</b> f(x, y)<br>
+  <canvas id="pad"></canvas>
+  <div class="note">
+    White = 1. Black = 0. Gray = between 0 and 1.<br>
+    x increases to the right. y increases down.<br>
+    Cell (0, 0) is at the top-left.
+  </div>
+</div>
+
+<div class="panel">
+  <b>Magnitude</b> |F(u, v)|<br>
+  <canvas id="mag"></canvas>
+  <div class="note">
+    Black = 0. White = <span id="magMax">0</span> (the largest value).<br>
+    <span id="magScale">Log scale: log(1 + |F|).</span><br>
+    <span class="axisNote">Middle cell: u = 0, v = 0.</span>
+  </div>
+</div>
+
+<div class="panel">
+  <b>Phase</b> &ang;F(u, v)<br>
+  <canvas id="phase"></canvas>
+  <canvas id="phaseKey"></canvas>
+  <div class="note">
+    Black = no phase (the magnitude is 0).<br>
+    <span class="axisNote">Middle cell: u = 0, v = 0.</span>
+  </div>
+</div>
+
+<table class="controls">
+<tr>
+  <td><b>Shapes:</b></td>
+  <td>
+    <button data-preset="clear">Clear</button>
+    <button data-preset="dot">Dot</button>
+    <button data-preset="diagonal">Diagonal line</button>
+    <button data-preset="square">Square</button>
+    <button data-preset="circle">Circle</button>
+    <button data-preset="random">Random</button>
+  </td>
+</tr>
+<tr>
+  <td><b>Patterns:</b></td>
+  <td>
+    <button data-preset="hstripes">Horizontal stripes</button>
+    <button data-preset="vstripes">Vertical stripes</button>
+    <button data-preset="checker">Checkerboard</button>
+    <button data-preset="dots4">Dots every 4 cells</button>
+    <button data-preset="dots5">Dots every 5 cells</button>
+    <button data-preset="stagger">Staggered dots</button>
+    <button data-preset="lines">Grid of lines</button>
+    <button data-preset="squares">Grid of squares</button>
+  </td>
+</tr>
+<tr>
+  <td><b>Smooth:</b></td>
+  <td>
+    <button data-preset="bdot">Blurred dot</button>
+    <button data-preset="bsquare">Blurred square</button>
+    <button data-preset="smooth">Smooth vertical stripes</button>
+    <button data-preset="bdots">Blurred grid of dots</button>
+  </td>
+</tr>
+<tr>
+  <td><b>Change:</b></td>
+  <td>
+    <button data-change="left">Left</button>
+    <button data-change="right">Right</button>
+    <button data-change="up">Up</button>
+    <button data-change="down">Down</button>
+    <button data-change="rotate">Rotate 90&deg;</button>
+    <button data-change="invert">Invert</button>
+    <button data-change="blur">Blur</button>
+    <button data-change="bw">Black/white</button>
+  </td>
+</tr>
+<tr>
+  <td><b>Options:</b></td>
+  <td>
+    <label><input type="checkbox" id="optLog" checked> Log scale for magnitude</label>
+    &nbsp;
+    <label><input type="checkbox" id="optCenter" checked> Put u = 0, v = 0 in the middle</label>
+  </td>
+</tr>
+</table>
+
+<h2>Selected frequency</h2>
+
+<p>
+Move the mouse over a cell in the magnitude or phase picture. On a touch
+screen, tap the cell. A box marks the selected cell. The picture below shows
+the wave that goes with that cell.
+</p>
+
+<div class="panel">
+  <b>Wave for the selected cell</b><br>
+  <canvas id="wave"></canvas>
+  <div class="note">cos(2&pi;(ux + vy)/20 + phase)</div>
+</div>
+
+<div class="panel info">
+  <table>
+    <tr><td>Frequency:</td><td id="infoUV"></td></tr>
+    <tr><td>Magnitude:</td><td id="infoMag"></td></tr>
+    <tr><td>Phase:</td><td id="infoPhase"></td></tr>
+    <tr><td>Stripes:</td><td id="infoStripes"></td></tr>
+  </table>
+  <p id="infoNote"></p>
+</div>
+
+<h2>How to read the pictures</h2>
+
+<ul>
+  <li>Each cell in the magnitude and phase pictures is one frequency (u, v).
+      u is the horizontal frequency. v is the vertical frequency.</li>
+  <li>Each frequency is a pattern of stripes. Cells near the middle are wide
+      stripes. Cells far from the middle are narrow stripes. The direction
+      from the middle cell to a cell is the direction across the stripes of
+      that cell.</li>
+  <li>The magnitude tells you how much of that wave is in your drawing.</li>
+  <li>The phase tells you where the light and dark stripes of that wave are.
+      The phase is an angle from &minus;&pi; to &pi;. The color bar under the
+      phase picture shows the color for each angle.</li>
+  <li>Add all 400 waves together, each with its magnitude and its phase.
+      Then divide by 400. The result is your drawing.</li>
+</ul>
+
+<h2>Things to try</h2>
+
+<h3>Position and phase</h3>
+
+<ol>
+  <li>Click <b>Dot</b>. The magnitude is the same at all frequencies. A
+      single dot contains equal amounts of all the waves. The phase is 0
+      everywhere.</li>
+  <li>With the dot still there, click <b>Right</b> a few times. The magnitude
+      does not change. The phase changes into a ramp. Each step to the right
+      makes the ramp steeper.</li>
+  <li>Draw any shape. Then click the <b>Left</b>, <b>Right</b>, <b>Up</b> and
+      <b>Down</b> buttons. The magnitude does not change. Only the phase
+      changes. The phase holds the position of the shape.</li>
+  <li>Draw a shape. Then click <b>Invert</b>. The magnitude does not change,
+      except at the middle cell. The phase changes by &pi; at each cell. For
+      example, red cells become cyan.</li>
+</ol>
+
+<h3>Stripes, lines and edges</h3>
+
+<ol>
+  <li>Click <b>Horizontal stripes</b>. The magnitude has bright cells only on
+      the vertical line through the middle. Then click
+      <b>Vertical stripes</b>. The bright cells move to the horizontal line.</li>
+  <li>Click <b>Diagonal line</b>. The magnitude is a line at 90&deg; to the
+      drawn line. Click <b>Rotate 90&deg;</b>. The magnitude turns too.</li>
+  <li>Click <b>Square</b>. Then draw a larger square and a smaller square. A
+      large square gives a small pattern in the magnitude. A small square
+      gives a large pattern.</li>
+  <li>Click <b>Checkerboard</b>. The checkerboard is the narrowest possible
+      stripe pattern in both directions. The magnitude has one bright cell in
+      the middle and one bright cell in the top-left corner, at
+      u = &minus;10, v = &minus;10.</li>
+</ol>
+
+<h3>Smooth edges</h3>
+
+<ol>
+  <li>Click <b>Vertical stripes</b>. The magnitude has bright cells at
+      u = 0, &plusmn;2, &plusmn;6 and &minus;10. Then click
+      <b>Smooth vertical stripes</b>. Only the cells at u = 0 and
+      u = &plusmn;2 stay. The sharp stripes need the waves at &plusmn;6 and
+      &minus;10 to make their sharp edges.</li>
+  <li>Click <b>Square</b>. Look at the cells far from the middle of the
+      magnitude. Then click <b>Blurred square</b>. These cells become much
+      darker. A sharp edge needs high frequencies. A smooth edge needs fewer
+      high frequencies.</li>
+  <li>Click <b>Dot</b>. Then click <b>Blurred dot</b>. The sharp dot has the
+      same magnitude at all frequencies. The magnitude of the blurred dot is
+      bright in the middle and fades out. The phase is different because the
+      blurred dot is in the middle of the grid, not at the top-left. Click
+      <b>Blur</b> a few more times. A wider dot gives a narrower
+      magnitude.</li>
+  <li>Draw any shape. Click <b>Blur</b> a few times. Each click makes the
+      cells far from the middle of the magnitude darker. The cells near the
+      middle change only a little. The phase does not change. Click
+      <b>Black/white</b> to make the edges sharp again.</li>
+</ol>
+
+<h3>Repeating patterns</h3>
+
+<ol>
+  <li>Click <b>Dots every 4 cells</b>. The magnitude is also a grid of dots,
+      with a dot every 5 cells. Then click <b>Dots every 5 cells</b>. Now the
+      magnitude has a dot every 4 cells. Dots that are far apart in the
+      drawing give dots that are close together in the magnitude.</li>
+  <li>Click <b>Staggered dots</b>. Each second row of dots moves by half a
+      step. The magnitude is also a staggered grid of dots.</li>
+  <li>Click <b>Grid of squares</b>. The drawing is one small square, repeated
+      every 5 cells. The magnitude has dots at the same places as for
+      <b>Dots every 5 cells</b>. But the dots far from the middle are darker.
+      The grid sets where the dots are. The shape of one square sets how
+      bright each dot is.</li>
+  <li>Click <b>Blurred grid of dots</b>. Compare it with
+      <b>Dots every 5 cells</b>. The dots in the magnitude are at the same
+      places. The blur makes the dots far from the middle fade out.</li>
+</ol>
+
+<h3>For any drawing</h3>
+
+<ol>
+  <li>Look at the magnitude. The value at (u, v) is always equal to the value
+      at (&minus;u, &minus;v). The phase at (&minus;u, &minus;v) is always the
+      negative of the phase at (u, v). This is true because the drawing
+      contains only real numbers.</li>
+  <li>Select the middle cell (u = 0, v = 0). Its magnitude is the sum of all
+      cell values. In a black-and-white drawing, this sum is the number of
+      white cells.</li>
+</ol>
+
+<h2>The math</h2>
+
+<p>
+The drawing is a function f(x, y). Its value is 1 for a white cell and 0 for
+a black cell. A gray cell has a value between 0 and 1. x and y go from 0 to
+19. The page calculates:
+</p>
+
+<p class="formula">
+F(u, v) = &Sigma;<sub>x=0..19</sub> &Sigma;<sub>y=0..19</sub>
+f(x, y) &middot; e<sup>&minus;i2&pi;(ux + vy)/20</sup>
+</p>
+
+<p>
+F(u, v) is a complex number. The page shows it as two parts:
+</p>
+
+<ul>
+  <li>Magnitude: |F| = &radic;(Re(F)<sup>2</sup> + Im(F)<sup>2</sup>)</li>
+  <li>Phase: &ang;F = atan2(Im(F), Re(F))</li>
+</ul>
+
+<p>
+To get the drawing back, use the inverse transform:
+</p>
+
+<p class="formula">
+f(x, y) = (1/400) &Sigma;<sub>u</sub> &Sigma;<sub>v</sub>
+|F(u, v)| &middot; cos(2&pi;(ux + vy)/20 + &ang;F(u, v))
+</p>
+
+<p>
+The grid has 20 cells in each direction, so the frequencies go from &minus;10
+to 9. The transform treats the grid as if it repeats forever. For this reason
+the <b>Left</b>, <b>Right</b>, <b>Up</b> and <b>Down</b> buttons wrap cells
+around. A cell that goes off one edge comes back on the other edge. The
+<b>Blur</b> button also wraps around the edges.
+</p>
+
+<hr>
+<p class="footer">
+Plain HTML and JavaScript. No libraries.
+</p>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  color: #000;
+  background: #fff;
+  margin: 16px;
+  max-width: 1000px;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0 0 10px 0;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 28px 0 8px 0;
+}
+
+h3 {
+  font-size: 15px;
+  margin: 16px 0 4px 0;
+}
+
+p, li {
+  line-height: 1.4;
+}
+
+li {
+  margin-bottom: 4px;
+}
+
+.panel {
+  display: inline-block;
+  vertical-align: top;
+  width: 310px;
+  margin: 8px 20px 12px 0;
+}
+
+.panel canvas {
+  display: block;
+  margin-top: 4px;
+}
+
+.note {
+  font-size: 12px;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+#pad {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#mag, #phase {
+  cursor: pointer;
+}
+
+table.controls td {
+  padding: 3px 6px 3px 0;
+  vertical-align: middle;
+}
+
+button {
+  margin: 1px 0;
+}
+
+.info {
+  width: 360px;
+}
+
+.info td {
+  padding: 2px 8px 2px 0;
+  vertical-align: top;
+}
+
+.formula {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 17px;
+  margin-left: 24px;
+}
+
+.footer {
+  font-size: 12px;
+  color: #555;
+}
